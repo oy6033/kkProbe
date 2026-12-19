@@ -12,26 +12,30 @@ def require(fragment: str, source: str, description: str) -> None:
 
 
 def test_dashboard_visual_layers_are_present() -> None:
-    require("--bg-card:", HTML, "card surface color token")
-    require("--bg-soft:", HTML, "soft surface color token")
-    require(".kpi-grid", HTML, "top KPI summary strip")
-    require(".target-bar", HTML, "target quick-filter pills bar")
-    require(".chart-legend", HTML, "external interactive chart legend")
+    require('html[data-theme="dark"]', HTML, "dark theme token block")
+    require('html[data-theme="light"]', HTML, "light theme token block")
+    require('id="themeToggleBtn"', HTML, "theme toggle button")
+    require("function toggleTheme()", HTML, "theme switcher function")
+    require(".sidebar", HTML, "left sidebar navigation rail")
+    require(".stat-strip", HTML, "borderless KPI stat strip")
+    require(".node-table", HTML, "unified node comparison table")
+    require(".chart-legend", HTML, "interactive chart legend")
     require(".chart-tooltip", HTML, "chart hover crosshair tooltip")
-    require(".node-card::before", HTML, "node accent layer")
-    require(".target-row.selected", HTML, "selected target row state")
-    require("baseCanvas: document.createElement(\"canvas\")", HTML, "offscreen base canvas cache")
+    require("function niceYAxis", HTML, "rounded Y-axis tick generator")
+    require('baseCanvas: document.createElement("canvas")', HTML, "offscreen base canvas cache")
 
 
-def test_readme_includes_dashboard_screenshot() -> None:
-    require("![kkProbe dashboard](docs/dashboard.png)", README, "dashboard screenshot markdown")
-    screenshot = ROOT / "docs" / "dashboard.png"
-    if not screenshot.exists():
-        raise AssertionError("missing docs/dashboard.png")
-    if screenshot.stat().st_size < 50_000:
-        raise AssertionError("dashboard screenshot is unexpectedly small")
+def test_readme_includes_dashboard_screenshots() -> None:
+    require("![kkProbe dashboard](docs/dashboard.png)", README, "dark dashboard screenshot markdown")
+    require("![kkProbe dashboard light](docs/dashboard-light.png)", README, "light dashboard screenshot markdown")
+    for name in ("dashboard.png", "dashboard-light.png"):
+        screenshot = ROOT / "docs" / name
+        if not screenshot.exists():
+            raise AssertionError(f"missing docs/{name}")
+        if screenshot.stat().st_size < 50_000:
+            raise AssertionError(f"{name} is unexpectedly small")
 
 
 if __name__ == "__main__":
     test_dashboard_visual_layers_are_present()
-    test_readme_includes_dashboard_screenshot()
+    test_readme_includes_dashboard_screenshots()

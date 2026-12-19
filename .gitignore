@@ -6,6 +6,7 @@ state.json.gz
 *.log
 *.bak-*
 *.png
+!docs/*.png
 .DS_Store
 .pytest_cache/
 .idea/
