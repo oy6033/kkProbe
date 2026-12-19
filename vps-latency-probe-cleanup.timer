@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily cleanup of VPS Latency Probe logs and cache files
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

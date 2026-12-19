@@ -1,0 +1,7 @@
+[Unit]
+Description=Cleanup VPS Latency Probe logs and cache files
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/opt/vps-latency-probe/cleanup.sh

@@ -1,7 +1,12 @@
 __pycache__/
 *.py[cod]
 config.json
+state.json.gz
 *.tmp
 *.log
+*.bak-*
 *.png
 .DS_Store
+.pytest_cache/
+.idea/
+.superpowers/

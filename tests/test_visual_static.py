@@ -12,13 +12,15 @@ def require(fragment: str, source: str, description: str) -> None:
 
 
 def test_dashboard_visual_layers_are_present() -> None:
-    require("--surface:", HTML, "surface color token")
-    require("--surface-soft:", HTML, "soft surface color token")
-    require(".metric::before", HTML, "metric accent layer")
+    require("--bg-card:", HTML, "card surface color token")
+    require("--bg-soft:", HTML, "soft surface color token")
+    require(".kpi-grid", HTML, "top KPI summary strip")
+    require(".target-bar", HTML, "target quick-filter pills bar")
+    require(".chart-legend", HTML, "external interactive chart legend")
+    require(".chart-tooltip", HTML, "chart hover crosshair tooltip")
     require(".node-card::before", HTML, "node accent layer")
     require(".target-row.selected", HTML, "selected target row state")
-    require("chartLineAlpha", HTML, "chart line opacity helper")
-    require("ctx.globalAlpha = chartLineAlpha", HTML, "series opacity application")
+    require("baseCanvas: document.createElement(\"canvas\")", HTML, "offscreen base canvas cache")
 
 
 def test_readme_includes_dashboard_screenshot() -> None:

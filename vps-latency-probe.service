@@ -11,6 +11,8 @@ ExecStart=/usr/bin/python3 /opt/vps-latency-probe/app.py
 Restart=always
 RestartSec=3
 Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=128M
 
 [Install]
 WantedBy=multi-user.target

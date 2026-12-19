@@ -4,6 +4,9 @@ set -euo pipefail
 APP_NAME="vps-latency-probe"
 INSTALL_DIR="${INSTALL_DIR:-/opt/${APP_NAME}}"
 SERVICE_FILE="/etc/systemd/system/${APP_NAME}.service"
+CLEANUP_SERVICE_FILE="/etc/systemd/system/${APP_NAME}-cleanup.service"
+CLEANUP_TIMER_FILE="/etc/systemd/system/${APP_NAME}-cleanup.timer"
+JOURNALD_CONF_FILE="/etc/systemd/journald.conf.d/99-${APP_NAME}.conf"
 PORT="${PORT:-8099}"
 NODE_NAME="${NODE_NAME:-$(hostname)}"
 LOCATION="${LOCATION:-}"
@@ -38,6 +41,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 mkdir -p "${INSTALL_DIR}"
 install -m 0755 "${SCRIPT_DIR}/app.py" "${INSTALL_DIR}/app.py"
+install -m 0755 "${SCRIPT_DIR}/cleanup.sh" "${INSTALL_DIR}/cleanup.sh"
 if [ "${DASHBOARD_ENABLED}" = "true" ]; then
   mkdir -p "${INSTALL_DIR}/static"
   install -m 0644 "${SCRIPT_DIR}/static/index.html" "${INSTALL_DIR}/static/index.html"
@@ -115,13 +119,49 @@ ExecStart=/usr/bin/python3 ${INSTALL_DIR}/app.py
 Restart=always
 RestartSec=3
 Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+MemoryMax=128M
 
 [Install]
 WantedBy=multi-user.target
 EOF
 
+cat >"${CLEANUP_SERVICE_FILE}" <<EOF
+[Unit]
+Description=Cleanup VPS Latency Probe logs and cache files
+
+[Service]
+Type=oneshot
+User=root
+Environment=INSTALL_DIR=${INSTALL_DIR}
+ExecStart=${INSTALL_DIR}/cleanup.sh
+EOF
+
+cat >"${CLEANUP_TIMER_FILE}" <<EOF
+[Unit]
+Description=Daily cleanup of VPS Latency Probe logs and cache files
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+mkdir -p /etc/systemd/journald.conf.d
+cat >"${JOURNALD_CONF_FILE}" <<EOF
+[Journal]
+SystemMaxUse=50M
+MaxRetentionSec=7day
+EOF
+systemctl restart systemd-journald || true
+
 systemctl daemon-reload
-systemctl enable --now "${APP_NAME}.service"
+systemctl enable "${APP_NAME}.service"
+systemctl restart "${APP_NAME}.service"
+systemctl enable --now "${APP_NAME}-cleanup.timer"
 
 echo
 echo "VPS Latency Probe installed."
